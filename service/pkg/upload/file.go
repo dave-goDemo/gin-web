@@ -11,7 +11,7 @@ import (
 
 type FileType int
 
-const TypeFileName FileType = iota + 1
+const TypeImage FileType = iota + 1
 
 func GetFileName(name string) string {
 	ext := GetFileExt(name)
@@ -36,3 +36,20 @@ func CheckSavePath(dst string) bool {
 	_, err := os.Stat(dst)
 	return !os.IsNotExist(err)
 }
+
+func CheckContainExt(t FileType, name string) bool {
+	ext := GetFileExt(name)
+	ext = strings.ToUpper(ext)
+
+	switch t {
+	case TypeImage:
+		for _, allowExt := range global.AppSetting.UploadImageAllowExts {
+			if strings.ToUpper(allowExt) == ext {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func CheckMaxSize(t FileType, f multiper)
