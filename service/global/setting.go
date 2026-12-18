@@ -1,5 +1,7 @@
 package global
 
+import "gin-web.github.com/pkg/setting"
+
 var (
 	ServerSetting   *setting.ServerSettingS
 	AppSetting      *setting.AppSettingS

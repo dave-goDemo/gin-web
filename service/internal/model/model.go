@@ -1,5 +1,10 @@
 package model
 
+import (
+	"gin-web.github.com/pkg/setting"
+	"github.com/jinzhu/gorm"
+)
+
 const (
 	STATE_OPEN  = 1
 	STATE_CLOSE = 0
@@ -13,4 +18,8 @@ type Model struct {
 	ModifiedOn uint32 `json:"modified_on"`
 	DeletedOn  uint32 `json:"deleted_on"`
 	IsDel      uint8  `json:"is_del"`
+}
+
+func NewDBengine(databaseSetting *setting.DatabaseSettingS) (*gorm.DB, error) {
+
 }
