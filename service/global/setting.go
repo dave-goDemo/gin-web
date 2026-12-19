@@ -1,6 +1,9 @@
 package global
 
-import "gin-web.github.com/pkg/setting"
+import (
+	"gin-web.github.com/pkg/logger"
+	"gin-web.github.com/pkg/setting"
+)
 
 var (
 	ServerSetting   *setting.ServerSettingS
