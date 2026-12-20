@@ -14,14 +14,14 @@ func (a ArticleTag) TableName() string {
 
 func (a ArticleTag) GetByAID(db *gorm.DB) (ArticleTag, error) {
 	var articleTag ArticleTag
-	err := db.Where("article_id = ? and is_del = ?", a.ArticleID, a.IsDel).First(&articleTag).Error
+	err := db.Where("article_id = ? and is_del = ?", a.ArticleID, 0).First(&articleTag).Error
 	if err != nil && err != gorm.ErrRecordNotFound {
 		return articleTag, err
 	}
 	return articleTag, nil
 }
 
-func (a ArticleTag) ListByTID(db *gorm.DB, tagID uint32) ([]*ArticleTag, error) {
+func (a ArticleTag) ListByTID(db *gorm.DB) ([]*ArticleTag, error) {
 	var articleTags []*ArticleTag
 	if err := db.Where("tag_id  = ? abd is_del = ? ", a.TagID, 0).Find(&articleTags).Error; err != nil {
 		return nil, err
