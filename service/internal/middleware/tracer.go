@@ -10,7 +10,7 @@ import (
 	"github.com/uber/jaeger-client-go"
 )
 
-func Traing() func(c *gin.Context) {
+func Tracing() func(c *gin.Context) {
 	return func(c *gin.Context) {
 		var newCtx context.Context
 		var span opentracing.Span
