@@ -24,12 +24,12 @@ type AppSettingS struct {
 
 type EmailSettingS struct {
 	Host     string
-	Port     string
+	Port     int
 	Username string
 	Password string
 	IsSSL    bool
 	From     string
-	To       string
+	To       []string
 }
 
 type JWTSettingS struct {
