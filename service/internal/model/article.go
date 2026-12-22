@@ -8,7 +8,6 @@ type Article struct {
 	Desc          string `json:"desc"`
 	Content       string `json:"content"`
 	CoverImageUrl string `json:"cover_image_url"`
-	CreatedBy     string `json:"created_by"`
 	State         uint8  `json:"state"`
 }
 

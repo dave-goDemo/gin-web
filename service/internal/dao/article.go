@@ -24,8 +24,7 @@ func (d *Dao) CreateArticle(param *Article) (*model.Article, error) {
 		Content:       param.Content,
 		CoverImageUrl: param.CoverImageUrl,
 		State:         param.State,
-		CreatedBy:     param.CreatedBy,
-		Model:         &model.Model{},
+		Model:         &model.Model{CreatedBy: param.CreatedBy},
 	}
 	return article.Create(d.engine)
 }
