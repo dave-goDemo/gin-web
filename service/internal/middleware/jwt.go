@@ -1,6 +1,8 @@
 package middleware
 
 import (
+	"errors"
+
 	"gin-web.github.com/pkg/app"
 	"gin-web.github.com/pkg/errcode"
 	"github.com/dgrijalva/jwt-go"
@@ -25,10 +27,10 @@ func JWT() gin.HandlerFunc {
 		} else {
 			_, err := app.ParseToken(token)
 			if err != nil {
-				switch err.(*jwt.ValidationError).Errors {
-				case jwt.ValidationErrorExpired:
+				var ve *jwt.ValidationError
+				if errors.As(err, &ve) && ve.Errors&jwt.ValidationErrorExpired != 0 {
 					ecode = errcode.UnauthorizedTokenTimeout
-				default:
+				} else {
 					ecode = errcode.UnauthorizedTokenError
 				}
 			}

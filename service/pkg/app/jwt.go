@@ -1,12 +1,15 @@
 package app
 
 import (
+	"errors"
 	"time"
 
 	"gin-web.github.com/global"
 	"gin-web.github.com/pkg/util"
 	"github.com/dgrijalva/jwt-go"
 )
+
+var errInvalidToken = errors.New("invalid token")
 
 type Claims struct {
 	AppKey    string `json:"app_key"`
@@ -50,5 +53,5 @@ func ParseToken(token string) (*Claims, error) {
 			return claims, nil
 		}
 	}
-	return nil, err
+	return nil, errInvalidToken
 }

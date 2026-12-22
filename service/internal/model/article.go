@@ -23,7 +23,7 @@ func (a Article) Create(db *gorm.DB) (*Article, error) {
 }
 
 func (a Article) Update(db *gorm.DB, values interface{}) error {
-	if err := db.Model(&a).Where("id = ?", a.ID).Updates(values).Error; err != nil {
+	if err := db.Model(&a).Where("id = ? and is_del = ?", a.ID, 0).Updates(values).Error; err != nil {
 		return err
 	}
 	return nil
@@ -31,7 +31,7 @@ func (a Article) Update(db *gorm.DB, values interface{}) error {
 
 func (a Article) Get(db *gorm.DB) (Article, error) {
 	var article Article
-	db = db.Where("id = ?", a.ID)
+	db = db.Where("id = ? and is_del = ?", a.ID, 0)
 	err := db.First(&article).Error
 	if err != nil && err != gorm.ErrRecordNotFound {
 		return article, err
@@ -40,7 +40,7 @@ func (a Article) Get(db *gorm.DB) (Article, error) {
 }
 
 func (a Article) Delete(db *gorm.DB) error {
-	if err := db.Where("id = ?", a.ID).Delete(&a).Error; err != nil {
+	if err := db.Where("id = ? and is_del = ?", a.ID, 0).Delete(&a).Error; err != nil {
 		return err
 	}
 	return nil
@@ -63,11 +63,15 @@ func (a Article) ListByTagID(db *gorm.DB, tagID uint32, pageOffset, pageSize int
 	if pageOffset >= 0 && pageSize > 0 {
 		db = db.Offset(pageOffset).Limit(pageSize)
 	}
-	rows, err := db.Select(fields).Table(ArticleTag{}.TableName()+" AS at").
+	// 从文章表驱动，保证不传 tag_id（tagID=0）时也能列出所有文章。
+	query := db.Select(fields).Table(Article{}.TableName()+" AS ar").
+		Joins("LEFT JOIN `"+ArticleTag{}.TableName()+"` AS at ON at.article_id = ar.id AND at.is_del = 0").
 		Joins("LEFT JOIN `"+Tag{}.TableName()+"` AS t ON at.tag_id = t.id").
-		Joins("LEFT JOIN `"+Article{}.TableName()+"` AS ar ON at.article_id = ar.id").
-		Where("at.`tag_id` = ? AND ar.state = ? AND ar.is_del = ?", tagID, a.State, 0).
-		Rows()
+		Where("ar.state = ? AND ar.is_del = ?", a.State, 0)
+	if tagID > 0 {
+		query = query.Where("at.`tag_id` = ?", tagID)
+	}
+	rows, err := query.Rows()
 	if err != nil {
 		return nil, err
 	}
@@ -88,11 +92,14 @@ func (a Article) ListByTagID(db *gorm.DB, tagID uint32, pageOffset, pageSize int
 
 func (a Article) CountByTagID(db *gorm.DB, tagID uint32) (int, error) {
 	var count int
-	err := db.Table(ArticleTag{}.TableName()+" AS at").
+	query := db.Table(Article{}.TableName()+" AS ar").
+		Joins("LEFT JOIN `"+ArticleTag{}.TableName()+"` AS at ON at.article_id = ar.id AND at.is_del = 0").
 		Joins("LEFT JOIN `"+Tag{}.TableName()+"` AS t ON at.tag_id = t.id").
-		Joins("LEFT JOIN `"+Article{}.TableName()+"` AS ar ON at.article_id = ar.id").
-		Where("at.`tag_id` = ? AND ar.state = ? AND ar.is_del = ?", tagID, a.State, 0).
-		Count(&count).Error
+		Where("ar.state = ? AND ar.is_del = ?", a.State, 0)
+	if tagID > 0 {
+		query = query.Where("at.`tag_id` = ?", tagID)
+	}
+	err := query.Count(&count).Error
 	if err != nil {
 		return 0, err
 	}
