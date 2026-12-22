@@ -67,7 +67,7 @@ func (t Tag) Create(c *gin.Context) {
 }
 
 func (t Tag) Update(c *gin.Context) {
-	param := service.UpdateTagRequest{}
+	param := service.UpdateTagRequest{ID: convert.StrTo(c.Param("id")).MustUInt32()}
 	response := app.NewResponse(c)
 	valid, errs := app.BindAndValid(c, &param)
 	if !valid {

@@ -22,9 +22,9 @@ type CreateTagRequest struct {
 }
 
 type UpdateTagRequest struct {
-	ID         uint32 `form:"id"`
+	ID         uint32 `form:"-"`
 	Name       string `form:"name"`
-	State      uint8  `form:"state"`
+	State      *uint8 `form:"state"`
 	ModifiedBy string `form:"modified_by"`
 }
 

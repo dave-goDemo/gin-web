@@ -37,17 +37,19 @@ func (d *Dao) CreateTag(name string, state uint8, createdBy string) error {
 	return tag.Create(d.engine)
 }
 
-func (d *Dao) UpdateTag(id uint32, name string, state uint8, modifiedBy string) error {
+func (d *Dao) UpdateTag(id uint32, name string, state *uint8, modifiedBy string) error {
 	tag := model.Tag{
 		Model: &model.Model{ID: id},
 	}
 
 	values := map[string]interface{}{
-		"state":       state,
 		"modified_by": modifiedBy,
 	}
 	if name != "" {
 		values["name"] = name
+	}
+	if state != nil {
+		values["state"] = *state
 	}
 	return tag.Update(d.engine, values)
 }
