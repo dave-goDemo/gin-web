@@ -29,7 +29,7 @@ type Model struct {
 func NewDBengine(databaseSetting *setting.DatabaseSettingS) (*gorm.DB, error) {
 	s := "%s:%s@tcp(%s)/%s?charset=%s&parseTime=%t&loc=Local"
 	db, err := gorm.Open(databaseSetting.DBType, fmt.Sprintf(s,
-		databaseSetting.DBName,
+		databaseSetting.UserName,
 		databaseSetting.Password,
 		databaseSetting.Host,
 		databaseSetting.DBName,

@@ -12,21 +12,12 @@ import (
 )
 
 func Recovery() gin.HandlerFunc {
-	defaultMailer := email.NewEmail(&email.SMTPInfo{
-		Host:     global.EmailSetting.Host,
-		Port:     global.EmailSetting.Port,
-		IsSSL:    global.EmailSetting.IsSSL,
-		Username: global.EmailSetting.Username,
-		Password: global.EmailSetting.Password,
-		From:     global.EmailSetting.From,
-	})
-
 	return func(c *gin.Context) {
 		defer func() {
 			if err := recover(); err != nil {
 				global.Logger.WithCallersFrames().Errorf(c, "panic recover err: %v", err)
 
-				err := defaultMailer.SendEmail(
+				err := email.Send(
 					global.EmailSetting.To,
 					fmt.Sprintf("异常抛出，发生时间: %d", time.Now().Unix()),
 					fmt.Sprintf("错误信息: %v", err),

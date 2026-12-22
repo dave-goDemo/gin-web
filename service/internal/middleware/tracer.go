@@ -31,8 +31,8 @@ func Tracing() func(c *gin.Context) {
 		var traceID string
 		var spanID string
 		var spanContext = span.Context()
-		switch spanContext {
-		case jaeger.SpanContext{}:
+		switch spanContext.(type) {
+		case jaeger.SpanContext:
 			jaegerContext := spanContext.(jaeger.SpanContext)
 			traceID = jaegerContext.TraceID().String()
 			spanID = jaegerContext.SpanID().String()

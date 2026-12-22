@@ -19,13 +19,13 @@ App:
     - .png
 Email:
   Host: smtp.qq.com
-  Port: 465
-  UserName: xxx
-  Password: xxx
+  Port: 587
+  UserName: dave.nie@foxmail.com
+  Password: ewxxeceghvnocaga
   IsSSL: true
-  From: xxx
+  From: dave.nie@foxmail.com
   To:
-    - xxx
+    - 313478538@qq.com
 JWT:
   Secret: eddycjy
   Issuer: blog-service
@@ -33,9 +33,9 @@ JWT:
 Database:
   DBType: mysql
   UserName: root
-  Password: rootroot
+  Password: root
   Host: 127.0.0.1:3306
-  DBName: blog_service
+  DBName: blog
   TablePrefix: blog_
   Charset: utf8
   ParseTime: True
