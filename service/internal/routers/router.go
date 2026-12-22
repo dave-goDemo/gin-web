@@ -6,6 +6,8 @@ import (
 
 	"gin-web.github.com/global"
 	"gin-web.github.com/internal/middleware"
+	"gin-web.github.com/internal/routers/api"
+	v1 "gin-web.github.com/internal/routers/api/v1"
 	"gin-web.github.com/pkg/limiter"
 	"github.com/gin-gonic/gin"
 )
