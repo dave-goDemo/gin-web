@@ -145,3 +145,15 @@ func (svc *Service) UpdateArticle(param *UpdateArticleRequest) error {
 	}
 	return nil
 }
+
+func (svc *Service) DeleteArticle(param *DeleteArticleRequest) error {
+	err := svc.dao.DeleteArticle(param.ID)
+	if err != nil {
+		return err
+	}
+	err = svc.dao.DeleteArticleTag(param.ID)
+	if err != nil {
+		return err
+	}
+	return nil
+}
