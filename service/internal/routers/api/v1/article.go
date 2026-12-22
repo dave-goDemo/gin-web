@@ -82,7 +82,7 @@ func (a Article) Create(c *gin.Context) {
 }
 
 func (a Article) Update(c *gin.Context) {
-	param := service.UpdateArticleRequest{}
+	param := service.UpdateArticleRequest{ID: convert.StrTo(c.Param("id")).MustUInt32()}
 	response := app.NewResponse(c)
 	valid, errs := app.BindAndValid(c, &param)
 	if !valid {

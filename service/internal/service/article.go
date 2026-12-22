@@ -7,37 +7,37 @@ import (
 )
 
 type ArticleRequest struct {
-	ID    uint32
-	State uint8
+	ID    uint32 `form:"-"`
+	State uint8  `form:"state"`
 }
 type ArticleListRequest struct {
-	TagID uint32
-	State uint8
+	TagID uint32 `form:"tag_id"`
+	State uint8  `form:"state"`
 }
 
 type CreateArticleRequest struct {
-	TagID         uint32
-	Title         string
-	Desc          string
-	Content       string
-	CoverImageUrl string
-	CreatedBy     string
-	State         uint8
+	TagID         uint32 `form:"tag_id"`
+	Title         string `form:"title"`
+	Desc          string `form:"desc"`
+	Content       string `form:"content"`
+	CoverImageUrl string `form:"cover_image_url"`
+	CreatedBy     string `form:"created_by"`
+	State         uint8  `form:"state"`
 }
 
 type UpdateArticleRequest struct {
-	ID            uint32
-	TagID         uint32
-	Title         string
-	Desc          string
-	Content       string
-	CoverImageUrl string
-	ModifiedBy    string
-	State         uint8
+	ID            uint32 `form:"-"`
+	TagID         uint32 `form:"tag_id"`
+	Title         string `form:"title"`
+	Desc          string `form:"desc"`
+	Content       string `form:"content"`
+	CoverImageUrl string `form:"cover_image_url"`
+	ModifiedBy    string `form:"modified_by"`
+	State         uint8  `form:"state"`
 }
 
 type DeleteArticleRequest struct {
-	ID uint32
+	ID uint32 `form:"-"`
 }
 
 type Article struct {
