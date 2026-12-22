@@ -22,9 +22,9 @@ func (l MethodLimiter) Key(c *gin.Context) string {
 	uri := c.Request.RequestURI
 	index := strings.Index(uri, "?")
 	if index != -1 {
-		return uri
+		return uri[:index]
 	}
-	return uri[:index]
+	return uri
 }
 
 func (l MethodLimiter) GetBucket(key string) (*ratelimit.Bucket, bool) {
@@ -34,7 +34,7 @@ func (l MethodLimiter) GetBucket(key string) (*ratelimit.Bucket, bool) {
 
 func (l MethodLimiter) AddBuckets(rules ...LimiterBucketRule) LimiterIface {
 	for _, rule := range rules {
-		if _, ok := l.limiterBuckets[rule.Key]; ok {
+		if _, ok := l.limiterBuckets[rule.Key]; !ok {
 			bucket := ratelimit.NewBucketWithQuantum(
 				rule.FillInterval,
 				rule.Capacity,

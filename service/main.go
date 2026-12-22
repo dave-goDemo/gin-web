@@ -163,7 +163,7 @@ func setupLogger() error {
 
 func setupDBEngine() error {
 	var err error
-	global.DBEngine, err = model.NewDBengine(global.DatabaseSetting)
+	global.DBEngine, err = model.NewDBEngine(global.DatabaseSetting)
 	if err != nil {
 		return err
 	}
