@@ -1,8 +1,6 @@
 package dao
 
 import (
-	"time"
-
 	"gin-web.github.com/internal/model"
 )
 
@@ -27,12 +25,12 @@ func (d *Dao) CreateArticleTag(articleID uint32, tagID uint32, createdBy string)
 	return articleTag.Create(d.engine)
 }
 
-func (d *Dao) UpdateArticleTag(articleID uint32, tagID uint32) error {
+func (d *Dao) UpdateArticleTag(articleID uint32, tagID uint32, modifiedBy string) error {
 	articleTag := model.ArticleTag{ArticleID: articleID}
 	values := map[string]interface{}{
-		"article_id": articleID,
-		"tag_id":     tagID,
-		"modified":   time.Now(),
+		"article_id":  articleID,
+		"tag_id":      tagID,
+		"modified_by": modifiedBy,
 	}
 	return articleTag.UpdateOne(d.engine, values)
 }

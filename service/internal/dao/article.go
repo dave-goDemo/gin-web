@@ -12,8 +12,8 @@ type Article struct {
 	Desc          string `json:"desc"`
 	Content       string `json:"content"`
 	CoverImageUrl string `json:"conver_image_url"`
-	CreatedBy     uint32 `json:"created_by"`
-	ModifiedBy    uint32 `json:"modified_by"`
+	CreatedBy     string `json:"created_by"`
+	ModifiedBy    string `json:"modified_by"`
 	State         uint8  `json:"state"`
 }
 
@@ -24,6 +24,7 @@ func (d *Dao) CreateArticle(param *Article) (*model.Article, error) {
 		Content:       param.Content,
 		CoverImageUrl: param.CoverImageUrl,
 		State:         param.State,
+		CreatedBy:     param.CreatedBy,
 		Model:         &model.Model{},
 	}
 	return article.Create(d.engine)
@@ -66,7 +67,7 @@ func (d *Dao) CountArticleListByTagID(id uint32, state uint8) (int, error) {
 	return article.CountByTagID(d.engine, id)
 }
 
-func (d *Dao) CountArticlesByTagID(id uint32, state uint8, page, pageSize int) ([]*model.ArticleRow, error) {
+func (d *Dao) GetArticleListByTagID(id uint32, state uint8, page, pageSize int) ([]*model.ArticleRow, error) {
 	article := model.Article{State: state}
 	return article.ListByTagID(d.engine, id, app.GetPageOffset(page, pageSize), pageSize)
 }
