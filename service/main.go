@@ -141,7 +141,10 @@ func setupSetting() error {
 		global.ServerSetting.RunMode = runMode
 	}
 
-	email.Send([]string{"183778738@qq.com", "313478538@qq.com"}, "标题测试1", "正文")
+	err = email.Send([]string{"183778738@qq.com", "313478538@qq.com"}, "标题测试1", "正文")
+	if err != nil {
+		return err
+	}
 
 	return nil
 }
