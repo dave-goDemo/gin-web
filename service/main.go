@@ -15,7 +15,6 @@ import (
 	"gin-web.github.com/global"
 	"gin-web.github.com/internal/model"
 	"gin-web.github.com/internal/routers"
-	"gin-web.github.com/pkg/email"
 	"gin-web.github.com/pkg/logger"
 	"gin-web.github.com/pkg/setting"
 	"gin-web.github.com/pkg/tracer"
@@ -141,10 +140,10 @@ func setupSetting() error {
 		global.ServerSetting.RunMode = runMode
 	}
 
-	err = email.Send([]string{"183778738@qq.com", "313478538@qq.com"}, "标题测试1", "正文")
-	if err != nil {
-		return err
-	}
+	//err = email.Send([]string{"183778738@qq.com", "313478538@qq.com"}, "标题测试1", "正文")
+	//if err != nil {
+	//	return err
+	//}
 
 	return nil
 }

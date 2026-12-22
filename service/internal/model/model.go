@@ -87,7 +87,7 @@ func deleteCallback(scope *gorm.Scope) {
 		if !scope.Search.Unscoped && hasDeletedOnFiled && hasIsDelField {
 			now := time.Now().Unix()
 			scope.Raw(fmt.Sprintf(
-				"UPDATE %v SET %v=%v%v%v",
+				"UPDATE %v SET %v=%v, %v=%v%v%v",
 				scope.QuotedTableName(),
 				scope.Quote(deletedOnFiled.DBName),
 				scope.AddToVars(now),
@@ -98,7 +98,7 @@ func deleteCallback(scope *gorm.Scope) {
 			)).Exec()
 		} else {
 			scope.Raw(fmt.Sprintf(
-				"DELECT FROM %v%v%v",
+				"DELETE FROM %v%v%v",
 				scope.QuotedTableName(),
 				addExtraSpaceIfExist(scope.CombinedConditionSql()),
 				addExtraSpaceIfExist(extraOption),

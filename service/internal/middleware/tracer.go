@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"gin-web.github.com/global"
+	"gin-web.github.com/pkg/logger"
 	"github.com/gin-gonic/gin"
 	"github.com/opentracing/opentracing-go"
 	"github.com/opentracing/opentracing-go/ext"
@@ -37,8 +38,8 @@ func Tracing() func(c *gin.Context) {
 			traceID = jaegerContext.TraceID().String()
 			spanID = jaegerContext.SpanID().String()
 		}
-		c.Set("x-trace-ID", traceID)
-		c.Set("x-span-ID", spanID)
+		c.Set(logger.TraceIDKey, traceID)
+		c.Set(logger.SpanIDKey, spanID)
 		c.Request = c.Request.WithContext(newCtx)
 		c.Next()
 

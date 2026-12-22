@@ -25,6 +25,12 @@ const (
 	LevelPanic
 )
 
+// Trace context keys shared with the tracing middleware.
+const (
+	TraceIDKey = "x-trace-id"
+	SpanIDKey  = "x-span-id"
+)
+
 func (l Level) String() string {
 	switch l {
 	case LevelDebug:
@@ -109,13 +115,21 @@ func (l *Logger) WithCallersFrames() *Logger {
 
 func (l *Logger) WithTrace() *Logger {
 	ginCtx, ok := l.ctx.(*gin.Context)
-	if ok {
-		return l.WithFields(Fields{
-			"trace_id": ginCtx.MustGet("X-Trace-ID"),
-			"span_id":  ginCtx.MustGet("X-Span-ID"),
-		})
+	if !ok {
+		return l
 	}
-	return l
+
+	fields := Fields{}
+	if v, exists := ginCtx.Get(TraceIDKey); exists {
+		fields["trace_id"] = v
+	}
+	if v, exists := ginCtx.Get(SpanIDKey); exists {
+		fields["span_id"] = v
+	}
+	if len(fields) == 0 {
+		return l
+	}
+	return l.WithFields(fields)
 }
 
 func (l *Logger) JSONFormat(level Level, message string) map[string]interface{} {
