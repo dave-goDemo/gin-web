@@ -3,8 +3,8 @@ package service
 import "errors"
 
 type AuthRequest struct {
-	AppKey    string `json:"app_key"`
-	AppSecret string `json:"app_secret"`
+	AppKey    string `form:"app_key" json:"app_key"`
+	AppSecret string `form:"app_secret" json:"app_secret"`
 }
 
 func (svc *Service) CheckAuth(param *AuthRequest) error {
