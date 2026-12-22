@@ -37,7 +37,7 @@ func GetServerUrl() string {
 
 func CheckSavePath(dst string) bool {
 	_, err := os.Stat(dst)
-	return !os.IsNotExist(err)
+	return os.IsNotExist(err)
 }
 
 func CheckContainExt(t FileType, name string) bool {
@@ -68,8 +68,16 @@ func CheckMaxSize(t FileType, f multipart.File) bool {
 }
 
 func CheckPermission(dst string) bool {
-	_, err := os.Stat(dst)
-	return os.IsNotExist(err)
+	// 真正检测目录写权限：尝试在目标目录创建临时文件。
+	// 创建失败视为不可写（返回 true 表示权限不足），成功则清理并返回可写。
+	tmp, err := os.CreateTemp(dst, ".permission_check")
+	if err != nil {
+		return true
+	}
+	name := tmp.Name()
+	tmp.Close()
+	os.Remove(name)
+	return false
 }
 
 func CreateSavePath(dst string, perm os.FileMode) error {

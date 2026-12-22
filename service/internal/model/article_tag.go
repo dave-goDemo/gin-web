@@ -23,7 +23,7 @@ func (a ArticleTag) GetByAID(db *gorm.DB) (ArticleTag, error) {
 
 func (a ArticleTag) ListByTID(db *gorm.DB) ([]*ArticleTag, error) {
 	var articleTags []*ArticleTag
-	if err := db.Where("tag_id  = ? abd is_del = ? ", a.TagID, 0).Find(&articleTags).Error; err != nil {
+	if err := db.Where("tag_id = ? and is_del = ?", a.TagID, 0).Find(&articleTags).Error; err != nil {
 		return nil, err
 	}
 	return articleTags, nil
@@ -53,13 +53,6 @@ func (a ArticleTag) UpdateOne(db *gorm.DB, value interface{}) error {
 }
 
 func (a ArticleTag) Delete(db *gorm.DB) error {
-	if err := db.Where("id = ? and is_del = ?", a.Model.ID, 0).Delete(a).Error; err != nil {
-		return err
-	}
-	return nil
-}
-
-func (a ArticleTag) DeleteOnd(db *gorm.DB) error {
 	if err := db.Where("article_id = ? and is_del = ?", a.ArticleID, 0).Delete(a).Error; err != nil {
 		return err
 	}

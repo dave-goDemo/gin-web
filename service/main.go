@@ -21,7 +21,6 @@ import (
 	"gin-web.github.com/pkg/validator"
 	"github.com/gin-gonic/gin"
 	"github.com/gin-gonic/gin/binding"
-	lumberjack "gopkg.in/natefinch/lumberjack.v2"
 )
 
 var (
@@ -58,11 +57,8 @@ func init() {
 	}
 }
 
-// @title 博客系统
-// @version 1.0
-// @description Go 语言编程之旅：一起用 Go 做项目
-// @termsOfService https://github.com/go-programming-tour-book
 func main() {
+	//global.Logger.Info(context.Background(), "cecece")
 	gin.SetMode(global.ServerSetting.RunMode)
 	router := routers.NewRouter()
 	s := &http.Server{
@@ -149,13 +145,11 @@ func setupSetting() error {
 }
 
 func setupLogger() error {
-	fileName := global.AppSetting.LogSavePath + "/" + global.AppSetting.LogFileName + global.AppSetting.LogFileExt
-	global.Logger = logger.NewLogger(&lumberjack.Logger{
-		Filename:  fileName,
-		MaxSize:   500,
-		MaxAge:    10,
-		LocalTime: true,
-	}, "", log.LstdFlags).WithCaller(2)
+	writer := logger.NewDailyWriter(
+		global.AppSetting.LogSavePath,
+		global.AppSetting.LogFileExt,
+	)
+	global.Logger = logger.NewLogger(writer, "", log.LstdFlags).WithCaller(2)
 
 	return nil
 }

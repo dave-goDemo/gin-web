@@ -5,12 +5,12 @@ import (
 )
 
 func (d *Dao) GetArticleTagByAID(articleID uint32) (model.ArticleTag, error) {
-	articleTag := model.ArticleTag{ArticleID: articleID}
+	articleTag := model.ArticleTag{Model: &model.Model{}, ArticleID: articleID}
 	return articleTag.GetByAID(d.engine)
 }
 
 func (d *Dao) GetArticleTagListByTID(tagID uint32) ([]*model.ArticleTag, error) {
-	articleTag := model.ArticleTag{TagID: tagID}
+	articleTag := model.ArticleTag{Model: &model.Model{}, TagID: tagID}
 	return articleTag.ListByTID(d.engine)
 }
 
@@ -26,7 +26,7 @@ func (d *Dao) CreateArticleTag(articleID uint32, tagID uint32, createdBy string)
 }
 
 func (d *Dao) UpdateArticleTag(articleID uint32, tagID uint32, modifiedBy string) error {
-	articleTag := model.ArticleTag{ArticleID: articleID}
+	articleTag := model.ArticleTag{Model: &model.Model{}, ArticleID: articleID}
 	values := map[string]interface{}{
 		"article_id":  articleID,
 		"tag_id":      tagID,
@@ -36,6 +36,6 @@ func (d *Dao) UpdateArticleTag(articleID uint32, tagID uint32, modifiedBy string
 }
 
 func (d *Dao) DeleteArticleTag(articleID uint32) error {
-	articleTag := model.ArticleTag{ArticleID: articleID}
+	articleTag := model.ArticleTag{Model: &model.Model{}, ArticleID: articleID}
 	return articleTag.Delete(d.engine)
 }
