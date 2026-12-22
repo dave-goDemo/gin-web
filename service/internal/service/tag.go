@@ -6,30 +6,30 @@ import (
 )
 
 type CountTagRequest struct {
-	Name  string
-	State uint8
+	Name  string `form:"name"`
+	State uint8  `form:"state"`
 }
 
 type TagListRequest struct {
-	Name  string
-	State uint8
+	Name  string `form:"name"`
+	State uint8  `form:"state"`
 }
 
 type CreateTagRequest struct {
-	Name      string
-	CreatedBy string
-	State     uint8
+	Name      string `form:"name" binding:"required"`
+	CreatedBy string `form:"created_by"`
+	State     uint8  `form:"state"`
 }
 
 type UpdateTagRequest struct {
-	ID         uint32
-	Name       string
-	State      uint8
-	ModifiedBy string
+	ID         uint32 `form:"id"`
+	Name       string `form:"name"`
+	State      uint8  `form:"state"`
+	ModifiedBy string `form:"modified_by"`
 }
 
 type DeleteTagRequest struct {
-	ID uint32
+	ID uint32 `form:"id"`
 }
 
 func (svc *Service) CountTag(param *CountTagRequest) (int, error) {
