@@ -2,6 +2,7 @@ package v1
 
 import (
 	"gin-web.github.com/global"
+	"gin-web.github.com/internal/dto"
 	"gin-web.github.com/internal/service"
 	"gin-web.github.com/pkg/app"
 	"gin-web.github.com/pkg/convert"
@@ -16,7 +17,7 @@ func NewTag() Tag {
 }
 
 func (t Tag) List(c *gin.Context) {
-	param := service.TagListRequest{}
+	param := dto.TagListRequest{}
 	response := app.NewResponse(c)
 	valid, errs := app.BindAndValid(c, &param)
 	if !valid {
@@ -27,7 +28,7 @@ func (t Tag) List(c *gin.Context) {
 
 	svc := service.New(c.Request.Context())
 	pager := app.Pager{Page: app.GetPage(c), PageSize: app.GetPageSize(c)}
-	totalRows, err := svc.CountTag(&service.CountTagRequest{Name: param.Name, State: param.State})
+	totalRows, err := svc.CountTag(&dto.CountTagRequest{Name: param.Name, State: param.State})
 	if err != nil {
 		global.Logger.Errorf(c, "svc.GetTagList err: %v", err)
 		response.ToErrorResponse(errcode.ErrorCountTagFail)
@@ -47,7 +48,7 @@ func (t Tag) List(c *gin.Context) {
 }
 
 func (t Tag) Create(c *gin.Context) {
-	param := service.CreateTagRequest{}
+	param := dto.CreateTagRequest{}
 	response := app.NewResponse(c)
 	valid, errs := app.BindAndValid(c, &param)
 	if !valid {
@@ -67,7 +68,7 @@ func (t Tag) Create(c *gin.Context) {
 }
 
 func (t Tag) Update(c *gin.Context) {
-	param := service.UpdateTagRequest{ID: convert.StrTo(c.Param("id")).MustUInt32()}
+	param := dto.UpdateTagRequest{ID: convert.StrTo(c.Param("id")).MustUInt32()}
 	response := app.NewResponse(c)
 	valid, errs := app.BindAndValid(c, &param)
 	if !valid {
@@ -87,7 +88,7 @@ func (t Tag) Update(c *gin.Context) {
 }
 
 func (t Tag) Delete(c *gin.Context) {
-	param := service.DeleteTagRequest{ID: convert.StrTo(c.Param("id")).MustUInt32()}
+	param := dto.DeleteTagRequest{ID: convert.StrTo(c.Param("id")).MustUInt32()}
 	response := app.NewResponse(c)
 	valid, errs := app.BindAndValid(c, &param)
 	if !valid {

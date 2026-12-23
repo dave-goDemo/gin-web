@@ -33,7 +33,7 @@ JWT:
 Database:
   DBType: mysql
   UserName: root
-  Password: ""  # 由环境变量 DATABASE_PASSWORD 提供
+  Password: "" # 由环境变量 DATABASE_PASSWORD 提供
   Host: 127.0.0.1:3306
   DBName: blog
   TablePrefix: blog_

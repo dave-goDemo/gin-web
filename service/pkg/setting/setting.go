@@ -2,6 +2,7 @@ package setting
 
 import (
 	"os"
+	"reflect"
 
 	"github.com/fsnotify/fsnotify"
 	"github.com/spf13/viper"
@@ -11,25 +12,35 @@ import (
 // 注意：viper 的 UnmarshalKey 不会应用 BindEnv/AutomaticEnv 对嵌套键的覆盖，
 // 因此在 ReadSection 之后按节显式覆盖（热重载时同样会重新应用）。
 func applyEnvOverrides(section string, v interface{}) {
+	// global 包里的设置项本身是指针，main.go 传入 &global.Xxx 后是 **T；
+	// 直接对结构体变量取地址则是 *T，两种层级都要兼容。
+	rv := reflect.ValueOf(v)
+	for rv.Kind() == reflect.Ptr {
+		if rv.IsNil() {
+			return
+		}
+		rv = rv.Elem()
+	}
+	if rv.Kind() != reflect.Struct {
+		return
+	}
+
+	set := func(field, envName string) {
+		if val := os.Getenv(envName); val != "" {
+			f := rv.FieldByName(field)
+			if f.IsValid() && f.CanSet() && f.Kind() == reflect.String {
+				f.SetString(val)
+			}
+		}
+	}
+
 	switch section {
 	case "Email":
-		if s, ok := v.(*EmailSettingS); ok {
-			if val := os.Getenv("EMAIL_PASSWORD"); val != "" {
-				s.Password = val
-			}
-		}
+		set("Password", "EMAIL_PASSWORD")
 	case "JWT":
-		if s, ok := v.(*JWTSettingS); ok {
-			if val := os.Getenv("JWT_SECRET"); val != "" {
-				s.Secret = val
-			}
-		}
+		set("Secret", "JWT_SECRET")
 	case "Database":
-		if s, ok := v.(*DatabaseSettingS); ok {
-			if val := os.Getenv("DATABASE_PASSWORD"); val != "" {
-				s.Password = val
-			}
-		}
+		set("Password", "DATABASE_PASSWORD")
 	}
 }
 

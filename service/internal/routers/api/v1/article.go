@@ -2,6 +2,7 @@ package v1
 
 import (
 	"gin-web.github.com/global"
+	"gin-web.github.com/internal/dto"
 	"gin-web.github.com/internal/service"
 	"gin-web.github.com/pkg/app"
 	"gin-web.github.com/pkg/convert"
@@ -16,7 +17,7 @@ func NewArticle() Article {
 }
 
 func (a Article) Get(c *gin.Context) {
-	param := service.ArticleRequest{ID: convert.StrTo(c.Param("id")).MustUInt32()}
+	param := dto.ArticleRequest{ID: convert.StrTo(c.Param("id")).MustUInt32()}
 	response := app.NewResponse(c)
 	valid, errs := app.BindAndValid(c, &param)
 	if !valid {
@@ -38,7 +39,7 @@ func (a Article) Get(c *gin.Context) {
 }
 
 func (a Article) List(c *gin.Context) {
-	param := service.ArticleListRequest{}
+	param := dto.ArticleListRequest{}
 	response := app.NewResponse(c)
 	valid, errs := app.BindAndValid(c, &param)
 	if !valid {
@@ -60,7 +61,7 @@ func (a Article) List(c *gin.Context) {
 }
 
 func (a Article) Create(c *gin.Context) {
-	param := service.CreateArticleRequest{}
+	param := dto.CreateArticleRequest{}
 	response := app.NewResponse(c)
 	valid, errs := app.BindAndValid(c, &param)
 	if !valid {
@@ -82,7 +83,7 @@ func (a Article) Create(c *gin.Context) {
 }
 
 func (a Article) Update(c *gin.Context) {
-	param := service.UpdateArticleRequest{ID: convert.StrTo(c.Param("id")).MustUInt32()}
+	param := dto.UpdateArticleRequest{ID: convert.StrTo(c.Param("id")).MustUInt32()}
 	response := app.NewResponse(c)
 	valid, errs := app.BindAndValid(c, &param)
 	if !valid {
@@ -103,7 +104,7 @@ func (a Article) Update(c *gin.Context) {
 }
 
 func (a Article) Delete(c *gin.Context) {
-	param := service.DeleteArticleRequest{ID: convert.StrTo(c.Param("id")).MustUInt32()}
+	param := dto.DeleteArticleRequest{ID: convert.StrTo(c.Param("id")).MustUInt32()}
 	response := app.NewResponse(c)
 	valid, errs := app.BindAndValid(c, &param)
 	if !valid {

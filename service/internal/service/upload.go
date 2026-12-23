@@ -6,15 +6,11 @@ import (
 	"os"
 
 	"gin-web.github.com/global"
+	"gin-web.github.com/internal/dto"
 	"gin-web.github.com/pkg/upload"
 )
 
-type FileInfo struct {
-	Name      string
-	AccessUrl string
-}
-
-func (svc *Service) UploadFile(fileType upload.FileType, file multipart.File, fileHeader *multipart.FileHeader) (*FileInfo, error) {
+func (svc *Service) UploadFile(fileType upload.FileType, file multipart.File, fileHeader *multipart.FileHeader) (*dto.FileInfo, error) {
 	fileName := upload.GetFileName(fileHeader.Filename)
 	if !upload.CheckContainExt(fileType, fileName) {
 		return nil, errors.New("file suffix is not supported.")
@@ -41,5 +37,5 @@ func (svc *Service) UploadFile(fileType upload.FileType, file multipart.File, fi
 	}
 
 	accessUrl := global.AppSetting.UploadServerUrl + "/" + fileName
-	return &FileInfo{Name: fileName, AccessUrl: accessUrl}, nil
+	return &dto.FileInfo{Name: fileName, AccessUrl: accessUrl}, nil
 }

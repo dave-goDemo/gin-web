@@ -1,13 +1,12 @@
 package service
 
-import "errors"
+import (
+	"errors"
 
-type AuthRequest struct {
-	AppKey    string `form:"app_key" json:"app_key"`
-	AppSecret string `form:"app_secret" json:"app_secret"`
-}
+	"gin-web.github.com/internal/dto"
+)
 
-func (svc *Service) CheckAuth(param *AuthRequest) error {
+func (svc *Service) CheckAuth(param *dto.AuthRequest) error {
 	auth, err := svc.dao.GetAuth(
 		param.AppKey,
 		param.AppSecret,

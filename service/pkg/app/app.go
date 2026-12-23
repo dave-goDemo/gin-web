@@ -45,5 +45,5 @@ func (r *Response) ToErrorResponse(err *errcode.Error) {
 	if len(details) > 0 {
 		response["details"] = details
 	}
-	r.Ctx.JSON(http.StatusOK, response)
+	r.Ctx.JSON(err.StatusCode(), response) // 由错误类型决定 HTTP 状态码
 }

@@ -2,6 +2,7 @@ package api
 
 import (
 	"gin-web.github.com/global"
+	"gin-web.github.com/internal/dto"
 	"gin-web.github.com/internal/service"
 	"gin-web.github.com/pkg/app"
 	"gin-web.github.com/pkg/errcode"
@@ -9,7 +10,7 @@ import (
 )
 
 func GetAuth(c *gin.Context) {
-	param := service.AuthRequest{}
+	param := dto.AuthRequest{}
 	response := app.NewResponse(c)
 	valid, errs := app.BindAndValid(c, &param)
 	if !valid {

@@ -15,12 +15,13 @@ import (
 	"gin-web.github.com/global"           // 全局状态容器：配置、DB、Logger、Tracer 等
 	"gin-web.github.com/internal/model"   // 模型层：NewDBEngine 创建数据库连接
 	"gin-web.github.com/internal/routers" // 路由层：NewRouter 构建 gin 引擎
-	"gin-web.github.com/pkg/logger"       // 日志包：按日期分文件写入
-	"gin-web.github.com/pkg/setting"      // 配置包：viper 读取 yaml
-	"gin-web.github.com/pkg/tracer"       // 链路追踪：Jaeger
-	"gin-web.github.com/pkg/validator"    // 自定义参数校验器
-	"github.com/gin-gonic/gin"            // gin Web 框架
-	"github.com/gin-gonic/gin/binding"    // gin 绑定层：用于替换全局校验器
+	"gin-web.github.com/pkg/email"
+	"gin-web.github.com/pkg/logger"    // 日志包：按日期分文件写入
+	"gin-web.github.com/pkg/setting"   // 配置包：viper 读取 yaml
+	"gin-web.github.com/pkg/tracer"    // 链路追踪：Jaeger
+	"gin-web.github.com/pkg/validator" // 自定义参数校验器
+	"github.com/gin-gonic/gin"         // gin Web 框架
+	"github.com/gin-gonic/gin/binding" // gin 绑定层：用于替换全局校验器
 )
 
 // 命令行参数对应的包级变量
@@ -144,10 +145,10 @@ func setupSetting() error {
 		global.ServerSetting.RunMode = runMode
 	}
 
-	//err = email.Send([]string{"183778738@qq.com", "313478538@qq.com"}, "标题测试1", "正文") // 注释掉的启动测试邮件（历史残留）
-	//if err != nil {
-	//	return err
-	//}
+	err = email.Send([]string{"183778738@qq.com", "313478538@qq.com"}, "标题测试1", "正文") // 注释掉的启动测试邮件（历史残留）
+	if err != nil {
+		return err
+	}
 
 	return nil // 全部读取成功
 }

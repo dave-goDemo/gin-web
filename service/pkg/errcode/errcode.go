@@ -54,19 +54,17 @@ func (e *Error) StatusCode() int {
 	switch e.code {
 	case Success.Code():
 		return http.StatusOK
-	case ServerError.Code():
-		return http.StatusInternalServerError
 	case InvalidParams.Code():
 		return http.StatusBadRequest
-	case UnauthorizedAuthNotExist.Code():
-		fallthrough
-	case UnauthorizedTokenError.Code():
-		fallthrough
-	case UnauthorizedTokenTimeout.Code():
+	case UnauthorizedAuthNotExist.Code(),
+		UnauthorizedTokenError.Code(),
+		UnauthorizedTokenTimeout.Code():
 		return http.StatusUnauthorized
+	case NotFound.Code():
+		return http.StatusNotFound
 	case TooManyRequests.Code():
 		return http.StatusTooManyRequests
+	default: // ServerError、UnauthorizedTokenGenerate 及各业务模块错误码
+		return http.StatusInternalServerError
 	}
-
-	return http.StatusInternalServerError
 }
