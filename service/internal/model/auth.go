@@ -1,6 +1,6 @@
 package model
 
-import "github.com/jinzhu/gorm"
+import "gorm.io/gorm"
 
 type Auth struct {
 	*Model
@@ -13,7 +13,8 @@ func (a Auth) TableName() string {
 }
 
 func (a Auth) Get(db *gorm.DB) (Auth, error) {
-	var auth Auth
+	// GORM v2 在未查到记录时不会自动分配嵌入的 *Model，需显式初始化避免调用方 nil panic
+	auth := Auth{Model: &Model{}}
 	db = db.Where("app_key = ? and app_secret = ? and is_del = ?", a.AppKey, a.AppSecret, a.IsDel)
 	err := db.First(&auth).Error
 	if err != nil && err != gorm.ErrRecordNotFound {

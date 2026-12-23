@@ -58,6 +58,7 @@ func (s *Setting) ReadSection(k string, v interface{}) error {
 	if err != nil {
 		return err
 	}
+	applyEnvOverrides(k, v) // 环境变量优先于配置文件中的值
 
 	if _, ok := sections[k]; !ok {
 		sections[k] = v

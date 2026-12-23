@@ -6,9 +6,10 @@ import (
 
 	"gin-web.github.com/global"
 	"gin-web.github.com/pkg/setting"
-	otgorm "github.com/eddycjy/opentracing-gorm"
-	"github.com/jinzhu/gorm"
-	_ "github.com/jinzhu/gorm/dialects/mysql"
+	"gorm.io/driver/mysql"
+	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
+	"gorm.io/gorm/schema"
 )
 
 const (
@@ -27,89 +28,64 @@ type Model struct {
 }
 
 func NewDBEngine(databaseSetting *setting.DatabaseSettingS) (*gorm.DB, error) {
-	s := "%s:%s@tcp(%s)/%s?charset=%s&parseTime=%t&loc=Local"
-	db, err := gorm.Open(databaseSetting.DBType, fmt.Sprintf(s,
+	dsn := fmt.Sprintf("%s:%s@tcp(%s)/%s?charset=%s&parseTime=%t&loc=Local",
 		databaseSetting.UserName,
 		databaseSetting.Password,
 		databaseSetting.Host,
 		databaseSetting.DBName,
 		databaseSetting.Charset,
 		databaseSetting.ParseTime,
-	))
+	)
+
+	// debug 模式打印 SQL，release 模式只记录慢查询和错误
+	logLevel := logger.Warn
+	if global.ServerSetting.RunMode == "debug" {
+		logLevel = logger.Info
+	}
+
+	db, err := gorm.Open(mysql.Open(dsn), &gorm.Config{
+		NamingStrategy: schema.NamingStrategy{SingularTable: true}, // 等价于 v1 的 SingularTable(true)
+		Logger:         logger.Default.LogMode(logLevel),
+	})
 	if err != nil {
 		return nil, err
 	}
-	if global.ServerSetting.RunMode == "debug" {
-		db.LogMode(true)
+
+	sqlDB, err := db.DB()
+	if err != nil {
+		return nil, err
 	}
-	db.SingularTable(true)
-	db.Callback().Create().Replace("gorm:update_time_stamp", updateTimeStampForCreateCallback)
-	db.Callback().Update().Replace("gorm:update_time_stamp", updateTimeStampForUpdateCallback)
-	db.Callback().Delete().Replace("gorm:delete", deleteCallback)
-	db.DB().SetMaxIdleConns(databaseSetting.MaxIdleConns)
-	db.DB().SetMaxOpenConns(databaseSetting.MaxOpenConns)
-	otgorm.AddGormCallbacks(db)
+	sqlDB.SetMaxIdleConns(databaseSetting.MaxIdleConns)
+	sqlDB.SetMaxOpenConns(databaseSetting.MaxOpenConns)
+
 	return db, nil
 }
 
-func updateTimeStampForCreateCallback(scope *gorm.Scope) {
-	if !scope.HasError() {
-		nowTime := time.Now().Unix()
-		if createTimeField, ok := scope.FieldByName("CreatedOn"); ok {
-			if createTimeField.IsBlank {
-				_ = createTimeField.Set(nowTime)
-			}
-		}
-
-		if modifyTimeField, ok := scope.FieldByName("ModifiedOn"); ok {
-			if modifyTimeField.IsBlank {
-				_ = modifyTimeField.Set(nowTime)
-			}
-		}
+// touchOnCreate 在写入前补齐创建/修改时间戳，替代 v1 的 Create 回调
+func touchOnCreate(m *Model) {
+	if m == nil {
+		return
+	}
+	now := uint32(time.Now().Unix())
+	if m.CreatedOn == 0 {
+		m.CreatedOn = now
+	}
+	if m.ModifiedOn == 0 {
+		m.ModifiedOn = now
 	}
 }
 
-func updateTimeStampForUpdateCallback(scope *gorm.Scope) {
-	if _, ok := scope.Get("gorm:update_column"); !ok {
-		_ = scope.SetColumn("ModifiedOn", time.Now().Unix())
+// touchOnUpdate 在更新时补上 modified_on，替代 v1 的 Update 回调
+func touchOnUpdate(values interface{}) {
+	if m, ok := values.(map[string]interface{}); ok {
+		m["modified_on"] = uint32(time.Now().Unix())
 	}
 }
 
-func deleteCallback(scope *gorm.Scope) {
-	if !scope.HasError() {
-		var extraOption string
-		if str, ok := scope.Get("gorm:delete_option"); ok {
-			extraOption = fmt.Sprint(str)
-		}
-
-		deletedOnFiled, hasDeletedOnFiled := scope.FieldByName("DeletedOn")
-		isDelField, hasIsDelField := scope.FieldByName("IsDel")
-		if !scope.Search.Unscoped && hasDeletedOnFiled && hasIsDelField {
-			now := time.Now().Unix()
-			scope.Raw(fmt.Sprintf(
-				"UPDATE %v SET %v=%v, %v=%v%v%v",
-				scope.QuotedTableName(),
-				scope.Quote(deletedOnFiled.DBName),
-				scope.AddToVars(now),
-				scope.Quote(isDelField.DBName),
-				scope.AddToVars(1),
-				addExtraSpaceIfExist(scope.CombinedConditionSql()),
-				addExtraSpaceIfExist(extraOption),
-			)).Exec()
-		} else {
-			scope.Raw(fmt.Sprintf(
-				"DELETE FROM %v%v%v",
-				scope.QuotedTableName(),
-				addExtraSpaceIfExist(scope.CombinedConditionSql()),
-				addExtraSpaceIfExist(extraOption),
-			)).Exec()
-		}
-	}
-}
-
-func addExtraSpaceIfExist(str string) string {
-	if str != "" {
-		return " " + str
-	}
-	return ""
+// softDelete 显式执行软删除，替代 v1 的 delete 回调
+func softDelete(db *gorm.DB, model interface{}, query string, args ...interface{}) error {
+	return db.Model(model).Where(query, args...).Updates(map[string]interface{}{
+		"deleted_on": uint32(time.Now().Unix()),
+		"is_del":     1,
+	}).Error
 }

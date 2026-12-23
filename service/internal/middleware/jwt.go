@@ -5,8 +5,8 @@ import (
 
 	"gin-web.github.com/pkg/app"
 	"gin-web.github.com/pkg/errcode"
-	"github.com/dgrijalva/jwt-go"
 	"github.com/gin-gonic/gin"
+	"github.com/golang-jwt/jwt/v5"
 )
 
 func JWT() gin.HandlerFunc {
@@ -27,8 +27,7 @@ func JWT() gin.HandlerFunc {
 		} else {
 			_, err := app.ParseToken(token)
 			if err != nil {
-				var ve *jwt.ValidationError
-				if errors.As(err, &ve) && ve.Errors&jwt.ValidationErrorExpired != 0 {
+				if errors.Is(err, jwt.ErrTokenExpired) {
 					ecode = errcode.UnauthorizedTokenTimeout
 				} else {
 					ecode = errcode.UnauthorizedTokenError

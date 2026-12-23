@@ -20,7 +20,7 @@ func (svc *Service) UploadFile(fileType upload.FileType, file multipart.File, fi
 		return nil, errors.New("file suffix is not supported.")
 	}
 
-	if upload.CheckMaxSize(fileType, file) {
+	if upload.CheckMaxSize(fileType, fileHeader.Size) {
 		return nil, errors.New("file size is too big.")
 	}
 

@@ -1,6 +1,6 @@
 package model
 
-import "github.com/jinzhu/gorm"
+import "gorm.io/gorm"
 
 type ArticleTag struct {
 	*Model
@@ -13,7 +13,7 @@ func (a ArticleTag) TableName() string {
 }
 
 func (a ArticleTag) GetByAID(db *gorm.DB) (ArticleTag, error) {
-	var articleTag ArticleTag
+	articleTag := ArticleTag{Model: &Model{}}
 	err := db.Where("article_id = ? and is_del = ?", a.ArticleID, 0).First(&articleTag).Error
 	if err != nil && err != gorm.ErrRecordNotFound {
 		return articleTag, err
@@ -31,7 +31,7 @@ func (a ArticleTag) ListByTID(db *gorm.DB) ([]*ArticleTag, error) {
 
 func (a ArticleTag) ListByAIDs(db *gorm.DB, articleIDs []uint32) ([]*ArticleTag, error) {
 	var articleTags []*ArticleTag
-	err := db.Where("article_id in (?) and is_del = ?", articleIDs, 0).Find(&articleTags).Error
+	err := db.Where("article_id IN ? and is_del = ?", articleIDs, 0).Find(&articleTags).Error
 	if err != nil && err != gorm.ErrRecordNotFound {
 		return nil, err
 	}
@@ -39,6 +39,7 @@ func (a ArticleTag) ListByAIDs(db *gorm.DB, articleIDs []uint32) ([]*ArticleTag,
 }
 
 func (a ArticleTag) Create(db *gorm.DB) error {
+	touchOnCreate(a.Model)
 	if err := db.Create(&a).Error; err != nil {
 		return err
 	}
@@ -46,15 +47,14 @@ func (a ArticleTag) Create(db *gorm.DB) error {
 }
 
 func (a ArticleTag) UpdateOne(db *gorm.DB, value interface{}) error {
-	if err := db.Model(a).Where("article_id = ? and is_del = ?", a.ArticleID, 0).Update(value).Error; err != nil {
+	touchOnUpdate(value)
+	// v2 的 Update 只接受单列，批量字段必须用 Updates
+	if err := db.Model(a).Where("article_id = ? and is_del = ?", a.ArticleID, 0).Updates(value).Error; err != nil {
 		return err
 	}
 	return nil
 }
 
 func (a ArticleTag) Delete(db *gorm.DB) error {
-	if err := db.Where("article_id = ? and is_del = ?", a.ArticleID, 0).Delete(a).Error; err != nil {
-		return err
-	}
-	return nil
+	return softDelete(db, a, "article_id = ? and is_del = ?", a.ArticleID, 0)
 }

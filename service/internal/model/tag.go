@@ -1,7 +1,7 @@
 package model
 
 import (
-	"github.com/jinzhu/gorm"
+	"gorm.io/gorm"
 )
 
 type Tag struct {
@@ -15,7 +15,7 @@ func (t Tag) TableName() string {
 }
 
 func (t Tag) Count(db *gorm.DB) (int, error) {
-	var count int
+	var count int64 // GORM v2 的 Count 要求 *int64
 	if t.Name != "" {
 		db = db.Where("name = ?", t.Name)
 	}
@@ -24,7 +24,7 @@ func (t Tag) Count(db *gorm.DB) (int, error) {
 	if err := db.Model(&t).Where("is_del = ?", 0).Count(&count).Error; err != nil {
 		return 0, err
 	}
-	return count, nil
+	return int(count), nil
 }
 
 func (t Tag) List(db *gorm.DB, pageOffset, pageSize int) ([]*Tag, error) {
@@ -48,7 +48,7 @@ func (t Tag) List(db *gorm.DB, pageOffset, pageSize int) ([]*Tag, error) {
 func (t Tag) ListByTagIDs(db *gorm.DB, ids []uint32) ([]*Tag, error) {
 	var tags []*Tag
 	db = db.Where("state = ? and is_del = ?", t.State, 0)
-	err := db.Where("tag_id IN (?)", ids).Find(&tags).Error
+	err := db.Where("tag_id IN ?", ids).Find(&tags).Error
 	if err != nil && err != gorm.ErrRecordNotFound {
 		return nil, err
 	}
@@ -56,7 +56,7 @@ func (t Tag) ListByTagIDs(db *gorm.DB, ids []uint32) ([]*Tag, error) {
 }
 
 func (t Tag) Get(db *gorm.DB) (Tag, error) {
-	var tag Tag
+	tag := Tag{Model: &Model{}}
 	err := db.Where("id = ? and is_del = ? and state = ?", t.ID, 0, t.State).First(&tag).Error
 	if err != nil && err != gorm.ErrRecordNotFound {
 		return tag, err
@@ -65,13 +65,15 @@ func (t Tag) Get(db *gorm.DB) (Tag, error) {
 }
 
 func (t Tag) Create(db *gorm.DB) error {
+	touchOnCreate(t.Model)
 	return db.Create(&t).Error
 }
 
 func (t Tag) Update(db *gorm.DB, values interface{}) error {
+	touchOnUpdate(values)
 	return db.Model(&t).Where("id = ? and is_del = ?", t.ID, 0).Updates(values).Error
 }
 
 func (t Tag) Delete(db *gorm.DB) error {
-	return db.Where("id = ? and is_del = ?", t.ID, 0).Delete(&t).Error
+	return softDelete(db, &t, "id = ? and is_del = ?", t.ID, 0)
 }

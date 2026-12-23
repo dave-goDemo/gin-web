@@ -1,7 +1,6 @@
 package email
 
 import (
-	"crypto/tls"
 	"fmt"
 
 	"gin-web.github.com/global"
@@ -32,8 +31,9 @@ func (e *Email) SendEmail(to []string, subject, body string) error {
 	m.SetHeader("Subject", subject)
 	m.SetBody("text/html", body)
 
+	// gomail 按端口自动选择加密方式：465 走 SSL/TLS，587 走 STARTTLS，
+	// 并使用系统证书链校验证书，不再跳过校验。
 	dialer := gomail.NewDialer(e.Host, e.Port, e.Username, e.Password)
-	dialer.TLSConfig = &tls.Config{InsecureSkipVerify: e.IsSSL}
 	return dialer.DialAndSend(m)
 
 }

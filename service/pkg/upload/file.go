@@ -2,7 +2,6 @@ package upload
 
 import (
 	"io"
-	"io/ioutil"
 	"mime/multipart"
 	"os"
 	"path"
@@ -55,14 +54,10 @@ func CheckContainExt(t FileType, name string) bool {
 	return false
 }
 
-func CheckMaxSize(t FileType, f multipart.File) bool {
-	content, _ := ioutil.ReadAll(f)
-	size := len(content)
+func CheckMaxSize(t FileType, size int64) bool {
 	switch t {
 	case TypeImage:
-		if size >= global.AppSetting.UploadImageMaxSize*1024*1024 {
-			return true
-		}
+		return size >= int64(global.AppSetting.UploadImageMaxSize)*1024*1024
 	}
 	return false
 }

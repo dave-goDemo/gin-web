@@ -5,7 +5,6 @@ import (
 
 	"gin-web.github.com/global"
 	"gin-web.github.com/internal/dao"
-	otgorm "github.com/eddycjy/opentracing-gorm"
 )
 
 type Service struct {
@@ -15,6 +14,7 @@ type Service struct {
 
 func New(ctx context.Context) Service {
 	svc := Service{ctx: ctx}
-	svc.dao = dao.New(otgorm.WithContext(svc.ctx, global.DBEngine))
+	// GORM v2 自带 WithContext，替代 v1 的 otgorm 插件
+	svc.dao = dao.New(global.DBEngine.WithContext(svc.ctx))
 	return svc
 }

@@ -6,7 +6,7 @@ import (
 
 	"gin-web.github.com/global"
 	"gin-web.github.com/pkg/util"
-	"github.com/dgrijalva/jwt-go"
+	"github.com/golang-jwt/jwt/v5"
 )
 
 var errInvalidToken = errors.New("invalid token")
@@ -14,7 +14,7 @@ var errInvalidToken = errors.New("invalid token")
 type Claims struct {
 	AppKey    string `json:"app_key"`
 	AppSecret string `json:"app_secret"`
-	jwt.StandardClaims
+	jwt.RegisteredClaims
 }
 
 func GetJWTSecret() []byte {
@@ -27,31 +27,32 @@ func GenerateToken(appKey, appSecret string) (string, error) {
 	claims := Claims{
 		AppKey:    util.EncodeMD5(appKey),
 		AppSecret: util.EncodeMD5(appSecret),
-		StandardClaims: jwt.StandardClaims{
-			ExpiresAt: expireTime.Unix(),
+		RegisteredClaims: jwt.RegisteredClaims{
+			ExpiresAt: jwt.NewNumericDate(expireTime),
 			Issuer:    global.JWTSetting.Issuer,
 		},
 	}
 
-	tokenCliaims := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	token, err := tokenCliaims.SignedString(GetJWTSecret())
+	tokenClaims := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+	token, err := tokenClaims.SignedString(GetJWTSecret())
 	return token, err
 }
 
 func ParseToken(token string) (*Claims, error) {
-	tokenClaims, err := jwt.ParseWithClaims(token, &Claims{}, func(token *jwt.Token) (interface{}, error) {
+	claims := &Claims{}
+	tokenClaims, err := jwt.ParseWithClaims(token, claims, func(token *jwt.Token) (interface{}, error) {
 		return GetJWTSecret(), nil
-	})
+	},
+		jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}), // 只允许 HS256，防止算法混淆攻击
+		jwt.WithExpirationRequired(),                                 // 强制要求 exp 声明
+	)
 
 	if err != nil {
 		return nil, err
 	}
 
-	if tokenClaims != nil {
-		claims, ok := tokenClaims.Claims.(*Claims)
-		if ok && tokenClaims.Valid {
-			return claims, nil
-		}
+	if tokenClaims != nil && tokenClaims.Valid {
+		return claims, nil
 	}
 	return nil, errInvalidToken
 }

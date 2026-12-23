@@ -21,19 +21,19 @@ Email:
   Host: smtp.qq.com
   Port: 587
   UserName: dave.nie@foxmail.com
-  Password: ewxxeceghvnocaga
-  IsSSL: true
+  Password: ""  # 由环境变量 EMAIL_PASSWORD 提供
+  IsSSL: true  # 已废弃：加密方式现由 Port 自动决定（465=SSL, 587=STARTTLS）
   From: dave.nie@foxmail.com
   To:
     - 313478538@qq.com
 JWT:
-  Secret: eddycjy
+  Secret: ""  # 由环境变量 JWT_SECRET 提供
   Issuer: blog-service
   Expire: 7200
 Database:
   DBType: mysql
   UserName: root
-  Password: root
+  Password: ""  # 由环境变量 DATABASE_PASSWORD 提供
   Host: 127.0.0.1:3306
   DBName: blog
   TablePrefix: blog_

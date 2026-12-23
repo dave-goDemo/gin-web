@@ -1,6 +1,6 @@
 package model
 
-import "github.com/jinzhu/gorm"
+import "gorm.io/gorm"
 
 type Article struct {
 	*Model
@@ -16,6 +16,7 @@ func (a Article) TableName() string {
 }
 
 func (a Article) Create(db *gorm.DB) (*Article, error) {
+	touchOnCreate(a.Model)
 	if err := db.Create(&a).Error; err != nil {
 		return nil, err
 	}
@@ -23,6 +24,7 @@ func (a Article) Create(db *gorm.DB) (*Article, error) {
 }
 
 func (a Article) Update(db *gorm.DB, values interface{}) error {
+	touchOnUpdate(values)
 	if err := db.Model(&a).Where("id = ? and is_del = ?", a.ID, 0).Updates(values).Error; err != nil {
 		return err
 	}
@@ -30,7 +32,7 @@ func (a Article) Update(db *gorm.DB, values interface{}) error {
 }
 
 func (a Article) Get(db *gorm.DB) (Article, error) {
-	var article Article
+	article := Article{Model: &Model{}}
 	db = db.Where("id = ? and is_del = ?", a.ID, 0)
 	err := db.First(&article).Error
 	if err != nil && err != gorm.ErrRecordNotFound {
@@ -40,10 +42,7 @@ func (a Article) Get(db *gorm.DB) (Article, error) {
 }
 
 func (a Article) Delete(db *gorm.DB) error {
-	if err := db.Where("id = ? and is_del = ?", a.ID, 0).Delete(&a).Error; err != nil {
-		return err
-	}
-	return nil
+	return softDelete(db, &a, "id = ? and is_del = ?", a.ID, 0)
 }
 
 type ArticleRow struct {
@@ -91,7 +90,7 @@ func (a Article) ListByTagID(db *gorm.DB, tagID uint32, pageOffset, pageSize int
 }
 
 func (a Article) CountByTagID(db *gorm.DB, tagID uint32) (int, error) {
-	var count int
+	var count int64 // GORM v2 的 Count 要求 *int64
 	query := db.Table(Article{}.TableName()+" AS ar").
 		Joins("LEFT JOIN `"+ArticleTag{}.TableName()+"` AS at ON at.article_id = ar.id AND at.is_del = 0").
 		Joins("LEFT JOIN `"+Tag{}.TableName()+"` AS t ON at.tag_id = t.id").
@@ -104,5 +103,5 @@ func (a Article) CountByTagID(db *gorm.DB, tagID uint32) (int, error) {
 		return 0, err
 	}
 
-	return count, nil
+	return int(count), nil
 }
