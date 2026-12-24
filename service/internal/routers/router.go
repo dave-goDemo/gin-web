@@ -13,12 +13,12 @@ import (
 )
 
 var methodLimiters = limiter.NewMethodLimiter().AddBuckets(
-	limiter.LimiterBucketRule{
-		Key:          "/auth",
-		FillInterval: time.Second,
-		Capacity:     10,
-		Quantum:      10,
-	},
+		limiter.LimiterBucketRule{
+			Key:          "/auth",
+			FillInterval: time.Second,
+			Capacity:     10,
+			Quantum:      10,
+		},
 )
 
 func NewRouter() *gin.Engine {

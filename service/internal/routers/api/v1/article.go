@@ -50,7 +50,7 @@ func (a Article) List(c *gin.Context) {
 
 	svc := service.New(c.Request.Context())
 	pager := app.Pager{Page: app.GetPage(c), PageSize: app.GetPageSize(c)}
-	articles, totalRows, err := svc.GetArticlerList(&param, &pager)
+	articles, totalRows, err := svc.GetArticleList(&param, &pager)
 	if err != nil {
 		global.Logger.Errorf(c, "svc.GetArticlerList err: %v", err)
 		response.ToErrorResponse(errcode.ErrorGetArticlesFail)

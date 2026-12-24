@@ -14,6 +14,10 @@ func (d *Dao) GetArticleTagListByTID(tagID uint32) ([]*model.ArticleTag, error) 
 	return articleTag.ListByTID(d.engine)
 }
 
+func (d *Dao) GetArticleTagListByAIDs(articleIDs []uint32) ([]model.ArticleTagBrief, error) {
+	return model.ArticleTag{}.ListByAIDs(d.engine, articleIDs)
+}
+
 func (d *Dao) CreateArticleTag(articleID uint32, tagID uint32, createdBy string) error {
 	articleTag := model.ArticleTag{
 		Model: &model.Model{

@@ -48,12 +48,33 @@ func (t Tag) List(db *gorm.DB, pageOffset, pageSize int) ([]*Tag, error) {
 func (t Tag) ListByTagIDs(db *gorm.DB, ids []uint32) ([]*Tag, error) {
 	var tags []*Tag
 	db = db.Where("state = ? and is_del = ?", t.State, 0)
-	err := db.Where("tag_id IN ?", ids).Find(&tags).Error
+	err := db.Where("id IN ?", ids).Find(&tags).Error
 	if err != nil && err != gorm.ErrRecordNotFound {
 		return nil, err
 	}
 	return tags, nil
 }
+
+// TagBrief 是标签表的两列投影，供 service 层按标签 ID 批量补齐标签名称。
+type TagBrief struct {
+	ID   uint32 // 标签主键 id
+	Name string // 标签名称
+}
+
+// ListByIDs 按去重后的标签 ID 批量查有效标签，只取 id/name 两列。
+// 仅排除软删标签，与文章列表原有口径一致（不额外过滤 state）。
+func (t Tag) ListByIDs(db *gorm.DB, ids []uint32) ([]TagBrief, error) {
+	var tags []TagBrief // 承接两列投影结果
+	// 指定查询标签表 blog_tag，只选 id/name 两列，
+	// 限定待查标签并排除软删标签
+	if err := db.Table(Tag{}.TableName()).
+		Select("id, name").
+		Where("id IN ? and is_del = ?", ids, 0).
+		Find(&tags).Error; err != nil { // 执行批量标签查询；取 err 判断是否失败
+		return nil, err // 标签表查询失败，直接向上返回错误
+	} // 单表查询结束
+	return tags, nil // 返回有效标签列表（软删标签不在其中）
+} // ListByIDs 结束
 
 func (t Tag) Get(db *gorm.DB) (Tag, error) {
 	tag := Tag{Model: &Model{}}

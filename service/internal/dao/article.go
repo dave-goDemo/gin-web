@@ -66,7 +66,7 @@ func (d *Dao) CountArticleListByTagID(id uint32, state uint8) (int, error) {
 	return article.CountByTagID(d.engine, id)
 }
 
-func (d *Dao) GetArticleListByTagID(id uint32, state uint8, page, pageSize int) ([]*model.ArticleRow, error) {
+func (d *Dao) GetArticleListByTagID(id uint32, state uint8, page, pageSize int) ([]model.ArticleBrief, error) {
 	article := model.Article{State: state}
-	return article.ListByTagID(d.engine, id, app.GetPageOffset(page, pageSize), pageSize)
+	return article.List(d.engine, id, app.GetPageOffset(page, pageSize), pageSize)
 }

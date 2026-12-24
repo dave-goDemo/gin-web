@@ -69,7 +69,7 @@ service/
 │   │   │   ├── service.go         # Service 结构体（持有 context 与 *dao.Dao）及 New()
 │   │   │   ├── auth.go            # CheckAuth：校验 app_key/app_secret
 │   │   │   ├── tag.go             # 标签计数、列表、创建、更新、删除
-│   │   │   ├── article.go         # 文章查询、列表、创建、更新、删除
+│   │   │   ├── article.go         # 文章查询、列表编排（查文章→查关联→查标签→内存拼接）、创建、更新、删除
 │   │   │   └── upload.go          # UploadFile：校验文件类型/大小/写权限，保存并返回访问 URL
 │   │   ├── dao/                   # 数据访问层：封装单表增删改查，供 service 调用
 │   │   │   ├── dao.go             # Dao 结构体（持有 *gorm.DB）及 New()
@@ -81,9 +81,9 @@ service/
 │   │       ├── model.go           # 公共 Model 基类（id/created_by/.../is_del）、NewDBEngine 建连、
 │   │       │                      # touchOnCreate/touchOnUpdate/softDelete 时间戳与软删除辅助
 │   │       ├── auth.go            # blog_auth 表模型与 Get
-│   │       ├── tag.go             # blog_tag 表模型、Count/List/Get/Create/Update/Delete
-│   │       ├── article.go         # blog_article 表模型、ArticleRow、ListByTagID/CountByTagID（LEFT JOIN 标签）
-│   │       └── article_tag.go     # blog_article_tag 关联表模型与操作
+│   │       ├── tag.go             # blog_tag 表模型、Count/List/ListByTagIDs/ListByIDs/Get/Create/Update/Delete
+│   │       ├── article.go         # blog_article 表模型、ArticleBrief、List/CountByTagID（仅文章表查询）
+│   │       └── article_tag.go     # blog_article_tag 关联表模型、ArticleTagBrief、ListByAIDs 等（仅关联表查询）
 └── pkg/                           # 可复用的通用工具包（不依赖业务）
     ├── app/
     │   ├── app.go                 # 统一响应 Response（成功/列表/错误）、Pager 分页器
@@ -118,9 +118,9 @@ HTTP 请求
   → internal/routers/router.go（路由匹配）
   → internal/middleware/*（日志、限流、超时、追踪、翻译、JWT）
   → internal/routers/api/*（用 internal/dto/* 绑定参数与构造响应）
-  → internal/service/*（业务逻辑，参数与返回值均为 internal/dto/* 类型）
-  → internal/dao/*（数据访问封装）
-  → internal/model/*（GORM 表模型与 SQL）
+  → internal/service/*（业务逻辑与跨表编排，参数与返回值均为 internal/dto/* 类型）
+  → internal/dao/*（薄封装，传递 *gorm.DB 调用 model 方法）
+  → internal/model/*（各表独立 GORM 查询，不跨表拼接）
   → MySQL（blog 库）
 ```
 

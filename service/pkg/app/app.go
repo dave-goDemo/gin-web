@@ -2,6 +2,7 @@ package app
 
 import (
 	"net/http"
+	"reflect"
 
 	"gin-web.github.com/pkg/errcode"
 	"github.com/gin-gonic/gin"
@@ -29,6 +30,12 @@ func (r *Response) ToResponse(data interface{}) {
 }
 
 func (r *Response) ToResponseList(list interface{}, totalRows int) {
+	// nil 切片经 JSON 序列化会输出 null，统一转成空数组 []，避免前端按数组遍历时报错
+	if list == nil {
+		list = []interface{}{}
+	} else if v := reflect.ValueOf(list); v.Kind() == reflect.Slice && v.IsNil() {
+		list = reflect.MakeSlice(v.Type(), 0, 0).Interface()
+	}
 	r.Ctx.JSON(http.StatusOK, gin.H{
 		"list": list,
 		"pager": Pager{
